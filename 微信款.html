@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 微信专属适配：强制竖屏、禁止缩放、适配微信视口 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- 微信分享卡片静态预览（无法实时变，但能自定义预览文案） -->
+    <meta property="og:title" content="2026春节倒计时">
+    <meta property="og:description" content="距离2026春节还有N天，实时更新！">
+    <meta property="og:image" content="https://img.icons8.com/fluency/200/000000/chinese-new-year.png">
+    <title>2026春节倒计时 | 微信专属版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* 去掉微信点击高亮 */
+        }
+
+        body {
+            /* 纯本地渐变，避免微信加载外部图片卡顿 */
+            background: linear-gradient(135deg, #d4145a 0%, #fbb03b 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif; /* 微信默认字体 */
+            color: #fff;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            padding: 15px;
+        }
+
+        .countdown-container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px; /* 适配微信小屏 */
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+
+        .current-time {
+            margin-bottom: 15px;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .countdown-box {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .day-item {
+            background: rgba(255, 215, 0, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            min-width: 140px;
+        }
+
+        .day-number {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #fff;
+            margin: 8px 0;
+        }
+
+        .day-label {
+            font-size: 1rem;
+            color: #ffe888;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="countdown-container">
+        <h1>🐎 2026春节倒计时 🐎</h1>
+        <div class="current-time" id="currentTime">加载中...</div>
+        <div class="countdown-box">
+            <div class="day-item">
+                <div class="day-number" id="totalDays">0</div>
+                <div class="day-label">总天数（含周末）</div>
+            </div>
+            <div class="day-item">
+                <div class="day-number" id="workDays">0</div>
+                <div class="day-label">工作日天数</div>
+            </div>
+        </div>
+        <div class="footer">2026年春节：2月17日（正月初一）</div>
+    </div>
+
+    <script>
+        // 2026年春节：2月17日 00:00:00（月份从0开始，1=2月）
+        const SPRING_FESTIVAL = new Date(2026, 1, 17, 0, 0, 0);
+
+        // 格式化时间（适配微信显示）
+        function formatDateTime(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // 计算总天数（实时）
+        function calculateTotalDays() {
+            const now = new Date();
+            const diffTime = SPRING_FESTIVAL - now;
+            return diffTime <= 0 ? 0 : Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        // 计算工作日天数（实时）
+        function calculateWorkDays() {
+            const now = new Date();
+            let workDays = 0;
+            let currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            while (currentDate < SPRING_FESTIVAL) {
+                const dayOfWeek = currentDate.getDay();
+                if (dayOfWeek !== 0 && dayOfWeek !== 6) workDays++;
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            return workDays > 0 ? workDays : 0;
+        }
+
+        // 实时更新（微信里流畅运行）
+        function updateCountdown() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = `当前时间：${formatDateTime(now)}`;
+            document.getElementById('totalDays').textContent = calculateTotalDays();
+            document.getElementById('workDays').textContent = calculateWorkDays();
+        }
+
+        // 初始化+每秒更新
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // 解决微信里偶尔加载延迟的问题
+        window.onload = function() {
+            setTimeout(updateCountdown, 100);
+        };
+    </script>
+</body>
+</html>
